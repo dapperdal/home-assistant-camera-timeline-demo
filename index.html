@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera timeline demo</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#121a20;color:#f0f4f6}main{max-width:44rem;margin:auto;padding:1.5rem}header p{color:#b4c6ce}fieldset{display:flex;flex-wrap:wrap;gap:.6rem;padding:1rem;border:1px solid #577180;margin:1.2rem 0}button,input,select{font:inherit;padding:.6rem;border:1px solid #678590;border-radius:.35rem;background:#213039;color:#fff}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9dbbea}ol{padding:0;list-style:none}li{padding:1rem;border-bottom:1px solid #577180}time{font-variant-numeric:tabular-nums;margin-right:.8rem}.flag{display:inline-block;background:#d4efeb;color:#152629;padding:.35rem .6rem;font-weight:700}
+</style>
+<main><header><span class="flag">Demo · fictional data</span><h1>Camera timeline</h1><p>Find an event by day and camera. This example contains no footage and connects to nothing.</p></header>
+<fieldset><legend>Browse recordings</legend><button id="today">Today</button><label>Date <input type="date" id="day"></label><label>Camera <select id="camera"><option value="">All cameras</option><option>Camera A</option><option>Camera B</option></select></label></fieldset>
+<h2 id="day-heading"></h2><p id="summary" aria-live="polite"></p><ol id="events"></ol>
+</main><script>
+const el=id=>document.getElementById(id);
+const localIso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+function dateBack(n){const d=new Date();d.setDate(d.getDate()-n);return localIso(d)}
+const samples=[
+ [dateBack(0),'09:15','Camera A','Motion'],[dateBack(0),'08:40','Camera B','Motion'],
+ [dateBack(1),'19:10','Camera A','Doorbell'],[dateBack(1),'16:25','Camera B','Motion'],
+ [dateBack(3),'11:03','Camera A','Motion']
+];
+function render(){
+ const day=el('day').value, camera=el('camera').value;
+ el('day-heading').textContent=day===dateBack(0)?'Today':(day||'Choose a date');
+ const list=el('events');
+ list.replaceChildren();
+ const matches=samples.filter(([d,,c])=>d===day&&(!camera||c===camera));
+ el('summary').textContent=matches.length?matches.length+' sample event'+(matches.length===1?'':'s'):'No sample events for this selection.';
+ for(const [,when,cam,event] of matches){
+  const row=document.createElement('li'),time=document.createElement('time');
+  time.textContent=when; time.dateTime=when; row.append(time,document.createTextNode(cam+' · '+event));list.append(row);
+ }
+}
+el('today').addEventListener('click',()=>{el('day').value=dateBack(0);render()});
+['day','camera'].forEach(id=>el(id).addEventListener('change',render));
+el('day').value=dateBack(0);render();
+</script></html>
